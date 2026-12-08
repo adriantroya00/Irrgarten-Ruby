@@ -4,29 +4,19 @@ module Irrgarten
   # @author Alvaro Perez Sanchez 
   # @author Adrian Hernando Leal
   
-  require_relative 'Dice'
+  require_relative 'CombatElement'
   
-  class Shield
+  class Shield < CombatElement
     def initialize(protection, uses)
-      @protection = protection
-      @uses = uses
+      super(protection, uses)
     end
 
     def protect
-      if @uses > 0
-        @uses -= 1
-        @protection
-      else
-        0.0
-      end
+      produce_effect
     end
 
     def to_s
-      "S[#{@protection}, #{@uses}]"
-    end
-
-    def discard
-      Dice.discard_element(@uses)
+      "S" + super
     end
   end
 end

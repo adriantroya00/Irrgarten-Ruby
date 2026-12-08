@@ -11,7 +11,7 @@ vista.show_game(game.game_state)
 game.next_step(Irrgarten::Directions::DOWN)
 vista.show_game(game.game_state)
 
-game.current_player.health = 0
+game.current_player.send(:health=, 0) # cambiado ya q health no es publico
 
 10.times do
   game.next_step(Irrgarten::Directions::LEFT)

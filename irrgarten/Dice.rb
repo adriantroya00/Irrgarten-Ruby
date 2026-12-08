@@ -81,5 +81,13 @@ module Irrgarten
     def self.discard_element(uses_left)
       GENERATOR.rand(MAX_USES) >= uses_left
     end
+
+    def self.next_step(preference, valid_moves, intelligence)
+      if GENERATOR.rand * MAX_INTELLIGENCE < intelligence
+        preference
+      else
+        valid_moves[GENERATOR.rand(valid_moves.size)]
+      end
+    end
   end
 end

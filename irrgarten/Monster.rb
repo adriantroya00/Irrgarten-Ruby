@@ -3,22 +3,13 @@ module Irrgarten
   # @author Adrián Hernando Leal
 
   require_relative 'Dice'
+  require_relative 'LabyrinthCharacter'
 
-  class Monster
-    INITIAL_HEALTH = 5                              # salud inicial del monstruo
-    NO_POS = -1                                     # añadimos un atributo de clase para decir que la posicion no es valida  
+  class Monster < LabyrinthCharacter
+    INITIAL_HEALTH = 5                              # salud inicial del monstruo                                    
 
     def initialize(name, intelligence, strength)
-      @name = name                                  # nombre del monstruo
-      @intelligence = intelligence                  # inteligencia  
-      @strength = strength                          # fuerza
-      @health = INITIAL_HEALTH.to_f                 # salud
-      @row = NO_POS                                 # posicion
-      @col = NO_POS
-    end
-
-    def dead                                        # comprobamos si ha muerto
-      @health <= 0.0
+      super(name, intelligence, strength, INITIAL_HEALTH.to_f) # se pone to_f para q sea float
     end
 
     def attack                                      # el dado elige la intensidad con la que ataca el monstruo
@@ -39,25 +30,8 @@ module Irrgarten
         is_dead                                           # devolvemos true si esta muerto o muere a consecuencia del ataque
     end
 
-    def set_pos(row, col)               # para darle la posicion al monstruo
-      @row = row
-      @col = col
-    end
-
     def to_s
-      "Monstruo {
-      Nombre = #{@name}
-      Inteligencia = #{@intelligence}
-      Fuerza = #{@strength}
-      Vida = #{@health}
-      Fila = #{@row}
-      Columna = #{@col}
-      }\n"
-    end
-  private
-    def got_wounded                 # resta 1 de salud 
-      @health -= 1
+      "Monstruo {" + super + "\n}\n"
     end
   end
-
 end

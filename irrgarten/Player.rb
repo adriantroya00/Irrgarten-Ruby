@@ -6,46 +6,41 @@
 require_relative 'Dice'
 require_relative 'Weapon'
 require_relative 'Shield'
+require_relative 'LabyrinthCharacter'
 
 module Irrgarten
-  class Player
+  class Player < LabyrinthCharacter
     #health solo se utilizan para el test de reanimar
-    attr_writer :health
-    attr_reader :row, :col, :number   # sirven para saber la posicion del jugador y q numero es para el mapa
+    attr_reader :number   
 
     MAX_WEAPONS = 2                 # maximo numero de armas por jugador
     MAX_SHIELDS = 3                 # maximo numero de escudos por jugador
     INITIAL_HEALTH = 10             # salud inicial del jugador
     HITS2LOSE = 3                   # golpes consecutivos para retirarse del combate
-    NO_POS = -1                     # añadimos un atributo de clase extra para las posiciones fuera del tablero
 
     def initialize(number, intelligence, strength)
-      @number = number              # numero del jugador
-      @name = "Player ##{@number}"  # nombre del jugador
-      @intelligence = intelligence  # defensa
-      @strength = strength          # fuerza
-      @health = INITIAL_HEALTH.to_f # salud inicial
-      @row = NO_POS                 # fila inicial
-      @col = NO_POS                 # columna inicial
-      @consecutive_hits = 0         # golpes consecutivos
-      @weapons = []                 # crean arrays vacios
-      @shields = []                 # crean arrays vacios
+      super("Player ##{number}", intelligence, strength, INITIAL_HEALTH.to_f)
+
+      @number = number
+      @consecutive_hits = 0
+      @weapons = []
+      @shields = []
+    end
+
+    def copy(other)
+      super(other)
+
+      @number = other.number
+      @consecutive_hits = other.consecutive_hits
+      @weapons = other.weapons.dup # los dup sirven para crear una copia del objeto con el mismo contenido, pero independiente del original
+      @shields = other-shields.dup
     end
 
   def resurrect
     @weapons.clear                  # vaciamos las armas
     @shields.clear                  #    "     los escudos
-    @health = INITIAL_HEALTH.to_f   # restauramos la salud
-    @consecutive_hits = 0           # reiniciamos los golpes consecutivos recibidos
-  end
-
-  def set_pos(row, col)             # coloca un jugador
-    @row = row
-    @col = col
-  end
-
-  def dead                          # comprobamos si ha muerto el jugador
-    @health <= 0.0
+    self.health = INITIAL_HEALTH.to_f # debemos poner el self para poder llamar al modificador heredado
+    reset_hits
   end
 
   def move(direction, valid_moves)                # recibe una direccion y una lista con los movimientos validos
@@ -81,27 +76,49 @@ module Irrgarten
       receive_shield(snew)
     end
 
-    extra_health = Dice.health_reward             # añadimos la vida extra que gane el jugador
-    @health += extra_health
+    self.health = health + Dice.health_reward     # usamos el selth para llamar al modificador heredado
   end  
 
   def to_s
-      "Jugador {
-      Nombre = #{@name}
-      Numero = #{@number}
-      Inteligencia = #{@intelligence}
-      Fuerza = #{@strength}
-      Vida = #{@health}
-      Fila = #{@row}
-      Columna = #{@col}
-      Hits Consecutivos = #{@consecutive_hits}
-      Armas = #{@weapons.join(' ')}
-      Escudos = #{@shields.join(' ')}
-      }\n"
+      "Jugador {" + super +
+      "\nNumero = #{@number}" +
+      "\nHits Consecutivos = #{@consecutive_hits}" +
+      "\nArmas = #{@weapons.join(' ')}" +
+      "\nEscudos = #{@shields.join(' ')}" +
+      "\n}\n"
+    end
+
+    protected
+
+    attr_reader :consecutive_hits, :weapons, :shields # son usados por copy y los necesita tb FuzzyPlayer
+
+    def sum_weapons
+      sum_total = 0.0
+      @weapons.each do |weapon|               # recorremos el array de armas 
+        if !weapon.nil?                       # si hay arma
+          sum_total += weapon.attack          # acumulamos el ataque
+        end
+      end
+      sum_total
+    end
+
+    def sum_shields
+      sum_total = 0.0
+      @shields.each do |shield|
+        if !shield.nil?
+          sum_total += shield.protect 
+        end
+      end
+      sum_total
+    end
+
+    # sumamos la inteligencia con los escudos
+    def defensive_energy
+      intelligence + sum_shields
     end
 
     private
-
+    
     def receive_weapon(w)
       # eliminamos las armas que se tengan q descartar
       @weapons.delete_if { |wi| wi.discard }
@@ -111,7 +128,6 @@ module Irrgarten
         @weapons << w
       end
     end   
-    
     
     def receive_shield(s)
       # delete_if equivale al iterator.remove
@@ -129,11 +145,6 @@ module Irrgarten
 
     def new_shield
       Shield.new(Dice.shield_power, Dice.uses_left)
-    end
-
-    # sumamos las defensas del personaje mas las de los escudos
-    def defensive_energy
-      @intelligence + sum_shields
     end
 
     def manage_hit(received_attack)
@@ -160,34 +171,9 @@ module Irrgarten
       @consecutive_hits = 0
     end
 
-    def got_wounded
-      @health -= 1
-    end
-
     def inc_consecutive_hits
       @consecutive_hits += 1
     end
-
-    def sum_weapons
-      sum_total = 0.0
-      @weapons.each do |weapon|               # recorremos el array de armas 
-        if !weapon.nil?                       # si hay arma
-          sum_total += weapon.attack          # acumulamos el ataque
-        end
-      end
-      sum_total
-    end
-
-    def sum_shields
-      sum_total = 0.0
-      @shields.each do |shield|
-        if !shield.nil?
-          sum_total += shield.protect 
-        end
-      end
-      sum_total
-    end
-
   end
 end
   
