@@ -212,5 +212,23 @@ module Irrgarten
       output
     end
 
+    def replace_player(player)
+      row = player.row
+      col = player.col
+
+      if pos_ok(row, col)
+        @players[row][col]
+      end
+    end
+
+    # SOLO TESTP4
+    def get_player_at(row, col)
+      if pos_ok(row, col)
+        @players[row][col]
+      else
+        output
+    end
+
+
   end
 end

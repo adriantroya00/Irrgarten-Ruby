@@ -10,6 +10,7 @@ require_relative 'Labyrinth'
 require_relative 'Player'
 require_relative 'Monster'
 require_relative 'GameState'
+require_relative 'FuzzyPlayer'
 
 module Irrgarten
   class Game 
@@ -198,13 +199,15 @@ module Irrgarten
     end
 
     def manage_resurrection()
-      resurrect = Dice.resurrect_player                     # pregunamos al dado si el jugador revive
-
-      if resurrect                                          # si revive
-        @current_player.resurrect                           # revive el jugador
-        log_resurrected                                     # registramos revivir
-      else                                                  # si no revive
-        log_player_skip_turn                                # el jugador pierde el turno
+      if Dice.resurrect_player
+        fuzzy = FuzzyPlayer.new(@current_player)
+        fuzzy.resurrect
+        @players[@current_player_index] = fuzzy
+        @labyrinth.replace_player(fuzzy)
+        @current_player = fuzzy
+        log_resurrected
+      else
+        log_player_skip_turn
       end
     end
 
